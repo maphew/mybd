@@ -4,7 +4,7 @@
 # Spawned by scripts/fleet (one process per claimed bead). Runs the pipeline:
 #
 #   setup     source worktree + branch fleet/<bead> off the base branch
-#   implement executor (default scripts/codex-agent builder) works from a spec
+#   implement executor (default codex-agent builder) works from a spec
 #             built out of `bd show`; it must COMMIT its work
 #   test      FLEET_TEST_CMD in the worktree (default: go build ./...)
 #   review    scripts/pr-open: preflight + red-team (own fix rounds) +

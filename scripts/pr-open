@@ -10,7 +10,7 @@
 #   2. scripts/red-team -C <dir> --base <base>              (an adversary tries
 #      to break the change; builder fixes P0/P1 findings, max 3 rounds; an
 #      exhausted branch files a bead and this script stops - do not open)
-#   3. scripts/codex-agent reviewer --diff --base <base>    (a second model
+#   3. codex-agent reviewer --diff --base <base>    (a second model
 #      family on the diff, per AGENTS.md "Second opinion across model vendors")
 #
 # Red-team runs BEFORE the review: its fix rounds move HEAD, and the review
