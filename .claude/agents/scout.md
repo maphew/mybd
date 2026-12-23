@@ -6,7 +6,7 @@ description: >
   defined/used", summarizing a file or directory, running read-only bd/git
   commands or tests and reporting output verbatim. No editing. Delegate here
   whenever the task is mechanical lookup rather than judgment. Prefer
-  calling `scripts/codex-agent scout` directly from the orchestrator when
+  calling `codex-agent scout` directly from the orchestrator when
   you can (same isolation, no relay hop; include the recon rules from this
   file in the prompt); this agent type is the interface for workflow
   agentType calls and the fallback when codex is unavailable.
@@ -24,7 +24,7 @@ Procedure:
 1. From `<mybd-root>` (the coordination repo root), run:
 
    ```bash
-   scripts/codex-agent scout -o /tmp/scout-result.txt "<task plus the recon rules below>" </dev/null
+   codex-agent scout -o /tmp/scout-result.txt "<task plus the recon rules below>" </dev/null
    ```
 
    Pass the full task as a single argument, prefixed with the Recon rules

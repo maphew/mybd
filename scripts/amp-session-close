@@ -15,7 +15,7 @@ set -uo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 tid="${AMP_CURRENT_THREAD_ID:-unknown-thread}"
 
-sig=$("$root/scripts/agent-sig.sh" amp 2>/dev/null || echo "_amp-unknown-model-unknown-reasoning_")
+sig=$(agent-sig.sh amp 2>/dev/null || echo "_amp-unknown-model-unknown-reasoning_")
 
 check="${MYBD_AMP_CLOSE_CHECK:-$root/scripts/session-close-check}"
 "$check" "$@"

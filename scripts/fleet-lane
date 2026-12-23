@@ -286,7 +286,7 @@ if [[ -n "${MYBD_FLEET_EXECUTOR_CMD:-}" ]]; then
   FLEET_WORKTREE="$wt" FLEET_BEAD="$bead" FLEET_SPEC="$SPEC" \
     run_stage implement bash -c "$MYBD_FLEET_EXECUTOR_CMD" executor || rc=$?
 else
-  run_stage implement "$ROOT/scripts/codex-agent" builder -C "$wt" \
+  run_stage implement codex-agent builder -C "$wt" \
     -o "$LANE_DIR/executor-out.md" - <"$SPEC" || rc=$?
 fi
 if (( rc == 124 || rc == 137 )); then log "executor hit stage timeout"; exit 96; fi

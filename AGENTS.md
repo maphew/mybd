@@ -253,9 +253,9 @@ On hosts where /tmp is a small tmpfs, point Go's scratch space at the home
 disk before heavy builds or test runs; exact `GOTMPDIR`/`GOCACHE` commands are
 in "Shell hygiene" in `~/.config/agents/AGENTS.md`. Observed here 2026-07-31:
 20G tmpfs at 78%, linker died with 'No space left on device', a failure that
-looks nothing like a disk problem. `scripts/codex-agent` already does this for
-delegated builds; in-session runs must do it themselves. Sweep
-`beads-bd-tests-*` dirs older than a day.
+looks nothing like a disk problem. `codex-agent` (on `PATH`, canonical in
+`-o-/bin/codex-agent`) already does this for delegated builds; in-session runs
+must do it themselves. Sweep `beads-bd-tests-*` dirs older than a day.
 
 ### Windows / Daily Housekeeping
 
@@ -341,9 +341,10 @@ Repo specifics:
 
 - The named tiers live in `.claude/agents/`. **scout** here runs GPT-5.6 Terra
   at medium reasoning, read-only, and is best invoked directly as
-  `scripts/codex-agent scout -o <file> "<task>" </dev/null`; in this repo scout
-  work means searches, file inventories, "where is X", summarizing files, and
-  running read-only bd/git commands or tests and reporting output verbatim.
+  `codex-agent scout -o <file> "<task>" </dev/null` (canonical in `-o-/bin/`);
+  in this repo scout work means searches, file inventories, "where is X",
+  summarizing files, and running read-only bd/git commands or tests and
+  reporting output verbatim.
 - Subagents share the cwd unless spawned with `isolation=worktree`. Spawn any
   subagent that will commit with `isolation=worktree` by default. A committing
   subagent that finds itself in the root checkout must stop and report.
@@ -352,17 +353,18 @@ Repo specifics:
 
 OpenAI Codex CLI is installed and authenticated on this machine. `codex exec`
 is a fourth executor alongside the Claude subagent tiers. Use
-`scripts/codex-agent`, which maps the same tier names onto Codex defaults:
+`codex-agent` (on `PATH`, canonical in `-o-/bin/codex-agent`), which maps the
+same tier names onto Codex defaults:
 
 ```bash
-scripts/codex-agent scout    "where is X handled?"          # read-only, ephemeral
-scripts/codex-agent builder  -C .worktrees/beads/foo "..."  # workspace-write
-scripts/codex-agent reviewer "assess this design: ..."      # high reasoning, read-only
-scripts/codex-agent reviewer --diff --base main             # structured review of a branch diff
+codex-agent scout    "where is X handled?"          # read-only, ephemeral
+codex-agent builder  -C .worktrees/beads/foo "..."  # workspace-write
+codex-agent reviewer "assess this design: ..."      # high reasoning, read-only
+codex-agent reviewer --diff --base main             # structured review of a branch diff
 ```
 
 **A session instruction restricting subagents or workflows does not restrict
-`scripts/codex-agent`.** It is a shell call billed to a separate pool, not the
+`codex-agent`.** It is a shell call billed to a separate pool, not the
 Agent tool and not a Workflow. Honour an explicit "no codex" for the turn; do
 not infer one from a restriction on Claude subagents.
 
@@ -384,7 +386,7 @@ top of that, the first also enforced by the wrapper:
   delegations in workflows.
 - Commits by a Codex delegate follow the same signing convention; generate the
   trailer with
-  `AGENT_MODEL=<model> AGENT_REASONING=<effort> scripts/agent-sig.sh codex --trailer`.
+  `AGENT_MODEL=<model> AGENT_REASONING=<effort> agent-sig.sh codex --trailer`.
 - Codex runs trigger `bd prime` on session start, and bd/dolt must stay serial:
   do not fan out parallel Codex runs against the coordination repo.
 - Waiting is the dominant Codex token cost here (retro F-003): minutes, not
@@ -420,8 +422,8 @@ messages don't carry.
 GitHub etiquette (answer 'why' when opening a PR, bodies to a file with
 `gh ... --body-file`, autolink-safe references): see "GitHub" in
 `~/.config/agents/AGENTS.md`. Here: write `#1234` or `owner/repo#1234`, never
-`GH#1234`, and run `<mybd-root>/scripts/gh-body-lint <body-file>` before
-posting.
+`GH#1234`, and run `gh-body-lint <body-file>` (on `PATH`, canonical in
+`-o-/bin/gh-body-lint`) before posting.
 
 ### Signing
 
@@ -429,13 +431,14 @@ Signature format and the "never guess `{model}`/`{reasoning}`, keep the
 `unknown-*` placeholders" rule: see "Signing" in `~/.config/agents/AGENTS.md`.
 Repo specifics:
 
-- Generate the line with `<mybd-root>/scripts/agent-sig.sh` (add `--trailer`).
+- Generate the line with `agent-sig.sh` (on `PATH`, canonical in
+  `-o-/bin/agent-sig.sh`; add `--trailer`).
 - **Run it via the Bash tool / Git Bash, never the PowerShell tool.** The
   `{reasoning}` field is read from `CLAUDE_EFFORT`, exported only into
   Bash-tool subprocesses; a PowerShell-tool invocation silently produces
   `unknown-reasoning`. There is intentionally no `.ps1` wrapper.
   ```bash
-  scripts/agent-sig.sh --trailer
+  agent-sig.sh --trailer
   ```
 - The model cache counts as a "default" for the do-not-infer rule: never sign
   from it.
@@ -445,9 +448,9 @@ Repo specifics:
   `CLAUDE_CODE_CHILD_SESSION=1` and signs with the `unknown-*` placeholders
   unless the orchestrator passes `AGENT_MODEL` / `AGENT_REASONING`
   explicitly — the orchestrator knows which tier it spawned; the child
-  cannot see its own model. Covered by `scripts/test-agent-sig`.
+  cannot see its own model. Covered in `-o-/scripts/test-agent-sig.sh`.
 
-For Amp, run `scripts/agent-sig.sh amp` (auto-detected when
+For Amp, run `agent-sig.sh amp` (auto-detected when
 `AMP_CURRENT_THREAD_ID` is set). Amp threads are server-resident (orb /
 any-machine pickup; the local thread store stopped receiving files ~2026-04),
 so the script fetches the live payload with

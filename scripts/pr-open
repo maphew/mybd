@@ -181,6 +181,11 @@ if ! command -v codex >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v codex-agent >/dev/null 2>&1; then
+  echo "pr-open: codex-agent not on PATH (canonical source: ~/dev/-o-/bin/codex-agent)." >&2
+  exit 1
+fi
+
 mkdir -p "$REVIEW_DIR"
 log="$REVIEW_DIR/$head_sha.md"
 tmp="$(mktemp "${TMPDIR:-/tmp}/pr-open.XXXXXX")"
@@ -189,9 +194,9 @@ trap 'rm -f "$tmp" "${staged:-}"' EXIT
 echo "== codex reviewer (gpt-5.6-sol, high) on $branch @ ${head_sha:0:12} vs $base"
 set +e
 if [[ -n "$prompt" ]]; then
-  "$ROOT/scripts/codex-agent" reviewer --diff -C "$workdir" --base "$base" "$prompt" </dev/null 2>&1 | tee "$tmp"
+  codex-agent reviewer --diff -C "$workdir" --base "$base" "$prompt" </dev/null 2>&1 | tee "$tmp"
 else
-  "$ROOT/scripts/codex-agent" reviewer --diff -C "$workdir" --base "$base" </dev/null 2>&1 | tee "$tmp"
+  codex-agent reviewer --diff -C "$workdir" --base "$base" </dev/null 2>&1 | tee "$tmp"
 fi
 rc=${PIPESTATUS[0]}
 set -e

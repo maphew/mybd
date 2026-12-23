@@ -12,8 +12,9 @@ Helper scripts for the mybd coordination repo.
 > left. Git history has them if one is ever needed again.
 
 Most scripts are Bash. On Windows, run them through Git Bash or use the `.ps1`
-wrapper beside the extensionless file. `scripts/agent-sig.sh` is deliberately
-Bash-only — see below.
+wrapper beside the extensionless file. Cross-repo agent CLIs (`agent-sig.sh`,
+`gh-body-lint`, `codex-agent`) moved to `~/dev/-o-/bin/` and are synced onto
+`PATH` in `~/.local/bin` via `-o-/scripts/sync_bin.py`.
 
 ## Contributing upstream
 
@@ -51,29 +52,30 @@ Skip deliberately with `MYBD_SKIP_XVENDOR=1` prefixed to the command, and say
 why in the handoff — in the command line, so the excuse sits next to the PR it
 excused. Smoke-test: `scripts/test-pr-review-gate`.
 
-### `gh-body-lint`
+### `gh-body-lint` (now in `-o-/bin/`, on `PATH`)
 
 Guards GitHub PR/comment/review Markdown before posting: catches literal `\n`
-sequences and non-linking issue refs. Always write bodies to a file and use
-`gh ... --body-file`; never pass multiline bodies as inline shell strings.
+sequences, non-linking issue refs, unresolved signatures, and em dashes. Always
+write bodies to a file and use `gh ... --body-file`; never pass multiline
+bodies as inline shell strings.
 
 ```bash
-scripts/gh-body-lint <body-file>
+gh-body-lint <body-file>
 ```
 
 ## Delegation
 
-### `codex-agent`
+### `codex-agent` (now in `-o-/bin/`, on `PATH`)
 
 Runs OpenAI Codex CLI non-interactively at a named delegation tier, mapping the
 same tier names used for Claude subagents onto Codex model/sandbox/reasoning
 defaults.
 
 ```bash
-scripts/codex-agent scout    "where is X handled?"          # read-only, ephemeral
-scripts/codex-agent builder  -C .worktrees/beads/foo "..."  # workspace-write
-scripts/codex-agent reviewer "assess this design: ..."      # high reasoning, read-only
-scripts/codex-agent reviewer --diff --base main             # structured diff review
+codex-agent scout    "where is X handled?"          # read-only, ephemeral
+codex-agent builder  -C .worktrees/beads/foo "..."  # workspace-write
+codex-agent reviewer "assess this design: ..."      # high reasoning, read-only
+codex-agent reviewer --diff --base main             # structured diff review
 ```
 
 The wrapper enforces two rules: the sandbox mode is always explicit, and
@@ -82,13 +84,13 @@ The wrapper enforces two rules: the sandbox mode is always explicit, and
 when scripting. Codex bills to a separate quota pool and its tokens do not count
 toward workflow `budget.spent()`.
 
-### `agent-sig.sh`
+### `agent-sig.sh` (now in `-o-/bin/`, on `PATH`)
 
 Generates the signature line for GitHub comments and the `Agent-Signature:`
 commit trailer, reading live session metadata.
 
 ```bash
-scripts/agent-sig.sh --trailer
+agent-sig.sh --trailer
 ```
 
 **Run it through Bash, never the PowerShell tool.** The `{reasoning}` field

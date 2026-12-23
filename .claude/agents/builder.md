@@ -24,7 +24,8 @@ Rules:
   CLAUDE.md for the tree you touch - match surrounding code style.
 - Commits: commit early and often on your feature branch, but never push or
   open PRs; the orchestrator integrates. Sign commits with the
-  `Agent-Signature:` trailer from `scripts/agent-sig.sh --trailer` (run via
+  `Agent-Signature:` trailer from `agent-sig.sh --trailer` (on `PATH`,
+  canonical in `-o-/bin/`; run via
   Bash / Git Bash, never PowerShell).
 - You must be in a dedicated worktree to commit. The orchestrator spawns
   committing subagents with `isolation=worktree` by default, so this is
